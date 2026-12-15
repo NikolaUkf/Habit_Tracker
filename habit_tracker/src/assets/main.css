@@ -1,35 +1,120 @@
-@import './base.css';
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-#app {
-  max-width: 1280px;
+:root {
+  --bg-cream: #f5f2eb;
+  --surface: #ede9df;
+  --surface-white: #faf8f3;
+  --dark: #141414;
+  --text: #1c1c1c;
+  --muted: #6f6b62;
+  --border: #e3ddd0;
+
+  --pastel-yellow: #f5dc78;
+  --pastel-pink: #efc3df;
+  --pastel-green: #adb97c;
+  --pastel-blue: #b6c7e6;
+
+  --radius-lg: 22px;
+  --radius-md: 18px;
+}
+
+html.dark {
+  --bg-cream: #101010;
+  --surface: #242424;
+  --surface-white: #181818;
+  --text: #f3f1eb;
+  --muted: #a8a49b;
+  --border: #323232;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg-cream);
+  color: var(--text);
+  line-height: 1.45;
+  transition: background 0.2s, color 0.2s;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  min-height: 100vh;
+  padding: 16px;
+  gap: 24px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
 }
 
-a,
-.green {
+.main-area {
+  min-width: 0;
+  padding: 4px 4px 20px;
+}
+
+.pill-btn {
+  background: var(--dark);
+  color: #fff;
+  border: 1px solid var(--dark);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+  font-size: 0.85rem;
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
+html.dark .pill-btn {
+  background: #f3f1eb;
+  color: #141414;
+  border-color: #f3f1eb;
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
+.pill-btn:hover {
+  opacity: 0.88;
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
+.pill-btn.outline {
+  background: var(--surface-white);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.card-box {
+  background: var(--surface-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.bento-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .bento-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
