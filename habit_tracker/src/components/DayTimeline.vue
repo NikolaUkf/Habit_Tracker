@@ -1,12 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
+import type { Habit } from '../types/habit'
 
-const props = defineProps({
-  date: { type: String, required: true },
-  habits: { type: Array, required: true }
-})
+const props = defineProps<{
+  date: string
+  habits: Habit[]
+}>()
 
-const sortedHabits = computed(() =>
+const sortedHabits = computed<Habit[]>(() =>
   [...props.habits].sort((a, b) => a.time.localeCompare(b.time))
 )
 </script>

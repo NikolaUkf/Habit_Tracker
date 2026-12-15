@@ -1,13 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, watch } from 'vue'
+import type { Habit, HabitPayload } from '../types/habit'
 
-const props = defineProps({
-  editingHabit: { type: Object, default: null }
-})
+const props = withDefaults(
+  defineProps<{
+    editingHabit?: Habit | null
+  }>(),
+  {
+    editingHabit: null
+  }
+)
 
-const emit = defineEmits(['save', 'cancel'])
+const emit = defineEmits<{
+  save: [payload: HabitPayload]
+  cancel: []
+}>()
 
-const form = reactive({
+const form = reactive<HabitPayload>({
   title: '',
   category: 'Zdravie',
   partOfDay: 'Ráno',
@@ -22,7 +31,16 @@ watch(
   () => props.editingHabit,
   (val) => {
     if (val) {
-      Object.assign(form, val)
+      Object.assign(form, {
+        title: val.title,
+        category: val.category,
+        partOfDay: val.partOfDay,
+        xp: val.xp,
+        targetCount: val.targetCount,
+        time: val.time,
+        color: val.color,
+        note: val.note
+      })
     } else {
       Object.assign(form, {
         title: '',
@@ -39,7 +57,7 @@ watch(
   { immediate: true }
 )
 
-function handleSubmit() {
+function handleSubmit(): void {
   if (!form.title.trim()) return
   emit('save', { ...form })
   if (!props.editingHabit) {

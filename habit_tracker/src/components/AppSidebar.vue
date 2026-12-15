@@ -1,9 +1,16 @@
-<script setup>
+<script setup lang="ts">
 import { useHabitStore } from '../stores/habitStore'
+
+interface NavLink {
+  to: string
+  label: string
+  icon: string
+  showCount?: boolean
+}
 
 const store = useHabitStore()
 
-const links = [
+const links: NavLink[] = [
   { to: '/', label: 'Dashboard', icon: '◫' },
   { to: '/calendar', label: 'Kalendár', icon: '📅' },
   { to: '/habits', label: 'Návyky', icon: '☰', showCount: true },

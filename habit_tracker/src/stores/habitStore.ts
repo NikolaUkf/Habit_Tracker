@@ -1,14 +1,15 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import type { Habit, HabitPayload } from '../types/habit'
 
-export function formatDateISO(date = new Date()) {
+export function formatDateISO(date: Date = new Date()): string {
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')
   const d = String(date.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
 }
 
-function daysAgoISO(days) {
+function daysAgoISO(days: number): string {
   const d = new Date()
   d.setDate(d.getDate() - days)
   return formatDateISO(d)
@@ -18,7 +19,7 @@ const STORAGE_KEY = 'rytmus_habits_v1'
 const THEME_KEY = 'rytmus_dark_v1'
 const today = formatDateISO()
 
-const defaultHabits = [
+const defaultHabits: Habit[] = [
   {
     id: 1,
     title: 'Ranná hydratácia',
@@ -75,9 +76,9 @@ const defaultHabits = [
 
 export const useHabitStore = defineStore('habits', () => {
   const saved = localStorage.getItem(STORAGE_KEY)
-  const habits = ref(saved ? JSON.parse(saved) : defaultHabits)
-  const selectedDate = ref(today)
-  const darkMode = ref(localStorage.getItem(THEME_KEY) === 'true')
+  const habits = ref<Habit[]>(saved ? (JSON.parse(saved) as Habit[]) : defaultHabits)
+  const selectedDate = ref<string>(today)
+  const darkMode = ref<boolean>(localStorage.getItem(THEME_KEY) === 'true')
 
   document.documentElement.classList.toggle('dark', darkMode.value)
 
@@ -92,15 +93,15 @@ export const useHabitStore = defineStore('habits', () => {
     document.documentElement.classList.toggle('dark', val)
   })
 
-  function toggleDarkMode() {
+  function toggleDarkMode(): void {
     darkMode.value = !darkMode.value
   }
 
-  function isCompletedOn(habit, dateStr = today) {
+  function isCompletedOn(habit: Habit, dateStr: string = today): boolean {
     return habit.completedDates.includes(dateStr)
   }
 
-  function getCountOnDate(habit, dateStr = today) {
+  function getCountOnDate(habit: Habit, dateStr: string = today): number {
     const target = habit.targetCount || 1
     if (habit.countsByDate && habit.countsByDate[dateStr] !== undefined) {
       return habit.countsByDate[dateStr]
@@ -108,7 +109,7 @@ export const useHabitStore = defineStore('habits', () => {
     return isCompletedOn(habit, dateStr) ? target : 0
   }
 
-  function setHabitCount(id, newCount, dateStr = today) {
+  function setHabitCount(id: number, newCount: number, dateStr: string = today): void {
     const habit = habits.value.find((h) => h.id === id)
     if (!habit) return
     const target = habit.targetCount || 1
@@ -125,13 +126,13 @@ export const useHabitStore = defineStore('habits', () => {
     }
   }
 
-  function incrementHabit(id, delta, dateStr = today) {
+  function incrementHabit(id: number, delta: number, dateStr: string = today): void {
     const habit = habits.value.find((h) => h.id === id)
     if (!habit) return
     setHabitCount(id, getCountOnDate(habit, dateStr) + delta, dateStr)
   }
 
-  function toggleHabitOnDate(id, dateStr = selectedDate.value) {
+  function toggleHabitOnDate(id: number, dateStr: string = selectedDate.value): void {
     const habit = habits.value.find((h) => h.id === id)
     if (!habit) return
     const target = habit.targetCount || 1
@@ -139,15 +140,15 @@ export const useHabitStore = defineStore('habits', () => {
     setHabitCount(id, done ? 0 : target, dateStr)
   }
 
-  const totalCompletions = computed(() =>
+  const totalCompletions = computed<number>(() =>
     habits.value.reduce((sum, h) => sum + h.completedDates.length, 0)
   )
 
-  const todayCompletedCount = computed(() =>
+  const todayCompletedCount = computed<number>(() =>
     habits.value.filter((h) => h.completedDates.includes(today)).length
   )
 
-  const todayPoints = computed(() => {
+  const todayPoints = computed<number>(() => {
     const base = habits.value
       .filter((h) => h.completedDates.includes(today))
       .reduce((sum, h) => sum + h.xp, 0)
@@ -156,32 +157,32 @@ export const useHabitStore = defineStore('habits', () => {
     return base + bonus
   })
 
-  const totalXp = computed(() =>
+  const totalXp = computed<number>(() =>
     habits.value.reduce((sum, h) => sum + h.completedDates.length * h.xp, 0)
   )
 
-  const level = computed(() => Math.floor(totalXp.value / 150) + 1)
-  const xpProgress = computed(() => Math.round(((totalXp.value % 150) / 150) * 100))
-  const xpToNextLevel = computed(() => 150 - (totalXp.value % 150))
+  const level = computed<number>(() => Math.floor(totalXp.value / 150) + 1)
+  const xpProgress = computed<number>(() => Math.round(((totalXp.value % 150) / 150) * 100))
+  const xpToNextLevel = computed<number>(() => 150 - (totalXp.value % 150))
 
-  const todayCompletionRate = computed(() => {
+  const todayCompletionRate = computed<number>(() => {
     if (!habits.value.length) return 0
     return Math.round((todayCompletedCount.value / habits.value.length) * 100)
   })
 
-  const activeDates = computed(() => {
-    const set = new Set()
+  const activeDates = computed<string[]>(() => {
+    const set = new Set<string>()
     habits.value.forEach((h) => h.completedDates.forEach((d) => set.add(d)))
     return Array.from(set)
   })
 
-  const bestHabitStreak = computed(() => {
-    return habits.value.reduce((max, h) => Math.max(max, h.completedDates.length), 0)
-  })
+  const bestHabitStreak = computed<number>(() =>
+    habits.value.reduce((max, h) => Math.max(max, h.completedDates.length), 0)
+  )
 
-  const trendLast8Days = computed(() => {
+  const trendLast8Days = computed<{ label: string; percent: number }[]>(() => {
     const total = habits.value.length || 1
-    const result = []
+    const result: { label: string; percent: number }[] = []
     for (let i = 7; i >= 0; i--) {
       const d = new Date()
       d.setDate(d.getDate() - i)
@@ -195,7 +196,7 @@ export const useHabitStore = defineStore('habits', () => {
     return result
   })
 
-  const currentWeekBars = computed(() => {
+  const currentWeekBars = computed<{ label: string; isToday: boolean; percent: number }[]>(() => {
     const labels = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne']
     const total = habits.value.length || 1
     const now = new Date()
@@ -216,32 +217,28 @@ export const useHabitStore = defineStore('habits', () => {
     })
   })
 
-  const weeklyRate = computed(() => {
+  const weeklyRate = computed<number>(() => {
     const sum = currentWeekBars.value.reduce((s, d) => s + d.percent, 0)
     return Math.round(sum / 7)
   })
 
-  function addHabit(payload) {
+  function addHabit(payload: HabitPayload): void {
     habits.value.unshift({
       id: Date.now(),
-      title: payload.title,
-      category: payload.category,
-      partOfDay: payload.partOfDay || 'Ráno',
+      ...payload,
       xp: Number(payload.xp || 10),
       targetCount: Number(payload.targetCount || 1),
-      time: payload.time || '09:00',
-      color: payload.color || 'pink',
-      note: payload.note || '',
       completedDates: [],
       countsByDate: {}
     })
   }
 
-  function updateHabit(id, payload) {
+  function updateHabit(id: number, payload: HabitPayload): void {
     const idx = habits.value.findIndex((h) => h.id === id)
-    if (idx !== -1) {
+    const current = habits.value[idx]
+    if (idx !== -1 && current) {
       habits.value[idx] = {
-        ...habits.value[idx],
+        ...current,
         ...payload,
         xp: Number(payload.xp || 10),
         targetCount: Number(payload.targetCount || 1)
@@ -249,7 +246,7 @@ export const useHabitStore = defineStore('habits', () => {
     }
   }
 
-  function deleteHabit(id) {
+  function deleteHabit(id: number): void {
     habits.value = habits.value.filter((h) => h.id !== id)
   }
 

@@ -1,12 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { useHabitStore } from '../stores/habitStore'
+import type { HabitCategory } from '../types/habit'
 import StatBentoCard from '../components/StatBentoCard.vue'
 
 const store = useHabitStore()
 
 const categoryStats = computed(() => {
-  const categories = ['Zdravie', 'Učenie', 'Produktivita', 'Mindset']
+  const categories: HabitCategory[] = ['Zdravie', 'Pohyb', 'Sústredenie', 'Myseľ', 'Osobné']
   return categories.map((cat) => {
     const completions = store.habits
       .filter((h) => h.category === cat)
@@ -16,10 +17,10 @@ const categoryStats = computed(() => {
 })
 
 const badges = computed(() => [
-  { name: 'Prvý krok', desc: 'Získaj aspoň 20 XP', unlocked: store.totalXp >= 20 },
-  { name: 'Rozbehnutý', desc: 'Dosiahni Level 2', unlocked: store.level >= 2 },
+  { name: 'Prvý krok', desc: 'Získaj aspoň 20 b', unlocked: store.totalXp >= 20 },
+  { name: 'Rozbehnutý', desc: 'Dosiahni Úroveň 2', unlocked: store.level >= 2 },
   { name: 'Konzistencia', desc: 'Aktívny aspoň 3 dni', unlocked: store.activeDates.length >= 3 },
-  { name: 'Majster', desc: 'Nazbieraj 300 XP', unlocked: store.totalXp >= 300 }
+  { name: 'Majster', desc: 'Nazbieraj 300 b', unlocked: store.totalXp >= 300 }
 ])
 </script>
 

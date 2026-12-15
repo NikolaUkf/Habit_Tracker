@@ -1,14 +1,15 @@
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useHabitStore, formatDateISO } from '../stores/habitStore'
+import type { Habit, HabitCategory } from '../types/habit'
 import SearchFilterBar from '../components/SearchFilterBar.vue'
 import HabitItem from '../components/HabitItem.vue'
 
 const store = useHabitStore()
-const category = ref('Všetky')
+const category = ref<'Všetky' | HabitCategory>('Všetky')
 const today = formatDateISO()
 
-const todayFormatted = computed(() => {
+const todayFormatted = computed<string>(() => {
   const txt = new Date().toLocaleDateString('sk-SK', {
     weekday: 'long',
     day: 'numeric',
@@ -18,21 +19,20 @@ const todayFormatted = computed(() => {
   return txt.charAt(0).toUpperCase() + txt.slice(1)
 })
 
-const filteredHabits = computed(() => {
+const filteredHabits = computed<Habit[]>(() => {
   if (category.value === 'Všetky') return store.habits
   return store.habits.filter((h) => h.category === category.value)
 })
 
+const linePath = computed<string>(() => {
+  const pts = store.trendLast8Days.map((item, idx) => ({
+    x: idx * 42 + 8,
+    y: 58 - (item.percent / 100) * 44
+  }))
 
-const linePath = computed(() => {
-  const pts = store.trendLast8Days.map((item, idx) => {
-    const x = idx * 42 + 8
-    const y = 58 - (item.percent / 100) * 44
-    return { x, y }
-  })
   return pts.reduce((acc, p, i, arr) => {
-    if (i === 0) return `M ${p.x} ${p.y}`
     const prev = arr[i - 1]
+    if (i === 0 || !prev) return `M ${p.x} ${p.y}`
     const cx = (prev.x + p.x) / 2
     return `${acc} C ${cx} ${prev.y}, ${cx} ${p.y}, ${p.x} ${p.y}`
   }, '')

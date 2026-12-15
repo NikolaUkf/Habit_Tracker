@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useHabitStore } from '../stores/habitStore'
 import CalendarWidget from '../components/CalendarWidget.vue'
 import HabitItem from '../components/HabitItem.vue'

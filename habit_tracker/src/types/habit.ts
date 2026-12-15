@@ -1,20 +1,19 @@
-export type Frequency = 'daily' | 'weekly'
+export type HabitCategory = 'Zdravie' | 'Pohyb' | 'Sústredenie' | 'Myseľ' | 'Osobné'
+export type HabitColor = 'pink' | 'blue' | 'yellow' | 'green'
+export type PartOfDay = 'Ráno' | 'Doobeda' | 'Poobede' | 'Večer'
 
 export interface Habit {
-  id: string
-  name: string
-  description?: string
-  icon: string 
-  color: string 
-  frequency: Frequency
-  targetPerWeek?: number 
-  createdAt: string 
-  archived: boolean
+  id: number
+  title: string
+  category: HabitCategory
+  partOfDay: PartOfDay
+  xp: number
+  targetCount: number
+  time: string
+  color: HabitColor
+  note: string
+  completedDates: string[]
+  countsByDate: Record<string, number>
 }
 
-export type NewHabit = Omit<Habit, 'id' | 'createdAt' | 'archived'>
-
-export interface HabitLog {
-  habitId: string
-  date: string 
-}
+export type HabitPayload = Omit<Habit, 'id' | 'completedDates' | 'countsByDate'>

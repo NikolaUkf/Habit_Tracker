@@ -1,10 +1,18 @@
-<script setup>
-defineProps({
-  title: { type: String, required: true },
-  value: { type: [String, Number], required: true },
-  subtitle: { type: String, default: '' },
-  variant: { type: String, default: 'yellow' } // yellow | pink | green | blue
-})
+<script setup lang="ts">
+import type { HabitColor } from '../types/habit'
+
+withDefaults(
+  defineProps<{
+    title: string
+    value: string | number
+    subtitle?: string
+    variant?: HabitColor
+  }>(),
+  {
+    subtitle: '',
+    variant: 'yellow'
+  }
+)
 </script>
 
 <template>

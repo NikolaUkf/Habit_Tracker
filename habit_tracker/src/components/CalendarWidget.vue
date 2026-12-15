@@ -1,29 +1,36 @@
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { formatDateISO } from '../stores/habitStore'
 
-const props = defineProps({
-  modelValue: { type: String, required: true },
-  activeDates: { type: Array, default: () => [] }
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue: string
+    activeDates?: string[]
+  }>(),
+  {
+    activeDates: () => []
+  }
+)
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  'update:modelValue': [dateStr: string]
+}>()
 
-const current = ref(new Date(props.modelValue))
-const weekDays = ['PO', 'UT', 'ST', 'ŠT', 'PI', 'SO', 'NE']
+const current = ref<Date>(new Date(props.modelValue))
+const weekDays: string[] = ['PO', 'UT', 'ST', 'ŠT', 'PI', 'SO', 'NE']
 
-const monthLabel = computed(() =>
+const monthLabel = computed<string>(() =>
   current.value.toLocaleDateString('sk-SK', { month: 'long', year: 'numeric' })
 )
 
-const calendarDays = computed(() => {
+const calendarDays = computed<(string | null)[]>(() => {
   const year = current.value.getFullYear()
   const month = current.value.getMonth()
   const firstDay = new Date(year, month, 1)
   const startOffset = (firstDay.getDay() + 6) % 7
   const daysInMonth = new Date(year, month + 1, 0).getDate()
 
-  const cells = []
+  const cells: (string | null)[] = []
   for (let i = 0; i < startOffset; i++) cells.push(null)
   for (let d = 1; d <= daysInMonth; d++) {
     cells.push(formatDateISO(new Date(year, month, d)))
@@ -31,7 +38,7 @@ const calendarDays = computed(() => {
   return cells
 })
 
-function changeMonth(step) {
+function changeMonth(step: number): void {
   current.value = new Date(current.value.getFullYear(), current.value.getMonth() + step, 1)
 }
 </script>
@@ -134,5 +141,23 @@ function changeMonth(step) {
 
 .day-btn.selected.hasData::after {
   background: #1c1c1c; 
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  place-items: center;
+}
+
+.cal-grid.labels {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.cal-grid.labels span {
+  width: 34px;
+  text-align: center;
 }
 </style>

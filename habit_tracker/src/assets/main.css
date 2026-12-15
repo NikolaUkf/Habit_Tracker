@@ -18,6 +18,7 @@
   --radius-md: 18px;
 }
 
+
 html.dark {
   --bg-cream: #101010;
   --surface: #242424;
@@ -27,15 +28,20 @@ html.dark {
   --border: #323232;
 }
 
-button, input, select, textarea {
-  font-family: inherit;
-  color: inherit;
-}
-
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  font-size: 16px;
+}
+
+@media (min-width: 1600px) {
+  html {
+    font-size: 18px;
+  }
 }
 
 body {
@@ -46,18 +52,28 @@ body {
   transition: background 0.2s, color 0.2s;
 }
 
-button, input, select, textarea {
+#app {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input,
+select,
+textarea {
   font-family: inherit;
+  color: inherit;
 }
 
 .app-shell {
   display: grid;
-  grid-template-columns: 236px 1fr;
+  grid-template-columns: 260px 1fr;
+  width: 100%;
   min-height: 100vh;
-  padding: 16px;
-  gap: 24px;
-  max-width: 1440px;
-  margin: 0 auto;
+  padding: 20px 28px;
+  gap: 28px;
 }
 
 .main-area {
@@ -113,7 +129,10 @@ html.dark .pill-btn {
 @media (max-width: 860px) {
   .app-shell {
     grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 18px;
   }
+
   .bento-grid-4 {
     grid-template-columns: repeat(2, 1fr);
   }

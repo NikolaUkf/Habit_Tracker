@@ -1,10 +1,29 @@
-<script setup>
-defineProps({
-  category: { type: String, default: 'Všetky' }
-})
+<script setup lang="ts">
+import type { HabitCategory } from '../types/habit'
 
-const emit = defineEmits(['update:category'])
-const categories = ['Všetky', 'Zdravie', 'Pohyb', 'Sústredenie', 'Myseľ', 'Osobné']
+type FilterCategory = 'Všetky' | HabitCategory
+
+withDefaults(
+  defineProps<{
+    category?: FilterCategory
+  }>(),
+  {
+    category: 'Všetky'
+  }
+)
+
+const emit = defineEmits<{
+  'update:category': [value: FilterCategory]
+}>()
+
+const categories: FilterCategory[] = [
+  'Všetky',
+  'Zdravie',
+  'Pohyb',
+  'Sústredenie',
+  'Myseľ',
+  'Osobné'
+]
 </script>
 
 <template>

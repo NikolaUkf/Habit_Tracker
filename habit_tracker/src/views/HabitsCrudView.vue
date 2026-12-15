@@ -1,25 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useHabitStore, formatDateISO } from '../stores/habitStore'
+import type { Habit, HabitCategory, HabitPayload } from '../types/habit'
 import SearchFilterBar from '../components/SearchFilterBar.vue'
 import HabitForm from '../components/HabitForm.vue'
 import HabitItem from '../components/HabitItem.vue'
 
 const store = useHabitStore()
-const search = ref('')
-const category = ref('Všetky')
-const editingHabit = ref(null)
+const category = ref<'Všetky' | HabitCategory>('Všetky')
+const editingHabit = ref<Habit | null>(null)
 const today = formatDateISO()
 
-const filteredHabits = computed(() =>
-  store.habits.filter((h) => {
-    const matchText = h.title.toLowerCase().includes(search.value.toLowerCase())
-    const matchCat = category.value === 'Všetky' || h.category === category.value
-    return matchText && matchCat
-  })
-)
+const filteredHabits = computed<Habit[]>(() => {
+  if (category.value === 'Všetky') return store.habits
+  return store.habits.filter((h) => h.category === category.value)
+})
 
-function handleSave(formData) {
+function handleSave(formData: HabitPayload): void {
   if (editingHabit.value) {
     store.updateHabit(editingHabit.value.id, formData)
     editingHabit.value = null
