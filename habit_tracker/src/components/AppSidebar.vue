@@ -1,20 +1,22 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
+import { LayoutDashboard, CalendarDays, ListChecks, BarChart3 } from 'lucide-vue-next'
 import { useHabitStore } from '../stores/habitStore'
 
 interface NavLink {
   to: string
   label: string
-  icon: string
+  icon: Component
   showCount?: boolean
 }
 
 const store = useHabitStore()
 
 const links: NavLink[] = [
-  { to: '/', label: 'Dashboard', icon: '◫' },
-  { to: '/calendar', label: 'Kalendár', icon: '📅' },
-  { to: '/habits', label: 'Návyky', icon: '☰', showCount: true },
-  { to: '/xp', label: 'Štatistiky', icon: '📊' }
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/calendar', label: 'Kalendár', icon: CalendarDays },
+  { to: '/habits', label: 'Návyky', icon: ListChecks, showCount: true },
+  { to: '/xp', label: 'Štatistiky', icon: BarChart3 }
 ]
 </script>
 
@@ -46,7 +48,9 @@ const links: NavLink[] = [
           active-class="active"
         >
           <span class="nav-left">
-            <span class="nav-icon">{{ link.icon }}</span>
+            <span class="nav-icon">
+            <component :is="link.icon" :size="18" :stroke-width="2" aria-hidden="true" />
+            </span>
             <span>{{ link.label }}</span>
           </span>
           <span v-if="link.showCount" class="nav-count">{{ store.habits.length }}</span>
@@ -72,11 +76,16 @@ const links: NavLink[] = [
   background: var(--dark);
   color: #fff;
   border-radius: 28px;
-  padding: 24px 16px;
+  padding: 22px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
+  gap: 18px;
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  height: calc(100vh - 40px);
+  overflow-y: auto;
 }
 
 .brand {
@@ -205,5 +214,11 @@ const links: NavLink[] = [
 
 .pink-cta:hover {
   opacity: 0.9;
+}
+@media (max-width: 860px) {
+  .sidebar {
+    position: static;
+    height: auto;
+  }
 }
 </style>
