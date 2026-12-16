@@ -1,16 +1,29 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
+import type { Habit } from '../types/habit'
 
-const props = defineProps({
-  habit: { type: Object, required: true },
-  completed: { type: Boolean, default: false },
-  currentCount: { type: Number, default: 0 },
-  showActions: { type: Boolean, default: false }
-})
+const props = withDefaults(
+  defineProps<{
+    habit: Habit
+    completed?: boolean
+    currentCount?: number
+    showActions?: boolean
+  }>(),
+  {
+    completed: false,
+    currentCount: 0,
+    showActions: false
+  }
+)
 
-const emit = defineEmits(['toggle', 'increment', 'edit', 'delete'])
+const emit = defineEmits<{
+  toggle: [id: number]
+  increment: [delta: number]
+  edit: [habit: Habit]
+  delete: [id: number]
+}>()
 
-const initials = computed(() =>
+const initials = computed<string>(() =>
   props.habit.category.slice(0, 2).toUpperCase()
 )
 </script>
